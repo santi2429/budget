@@ -610,6 +610,7 @@ function vConfig(){
     <textarea id="bk" readonly aria-label="Texto de respaldo">${esc(data)}</textarea>
     <button class="btn2" data-act="copyBk" style="align-self:flex-start">Copiar respaldo</button>
     <textarea id="restIn" placeholder="Pega aquí el respaldo" aria-label="Pegar respaldo" style="color:var(--tx)"></textarea>
+    <button class="btn2" data-act="local" style="align-self:flex-start">Traer datos de este celular</button>
     <button class="btn2" data-act="restore" style="align-self:flex-start">Restaurar datos</button>
   </div>
   </div>`;
@@ -713,8 +714,10 @@ document.addEventListener("click", e => {
     try { ok = document.execCommand("copy"); } catch(err){}
     toast(ok ? "Respaldo copiado" : "Selecciona el texto y cópialo a mano");
   }
-  else if (a === "restore"){
-    const v = document.getElementById("restIn").value.trim();
+  else if (a === "restore" || a === "local"){
+    let v = "";
+    try { v = a === "local" ? (localStorage.getItem(KEY) || "").trim() : document.getElementById("restIn").value.trim(); } catch(err){}
+    if (a === "local" && !v){ toast("No hay datos viejos en este celular/navegador"); return; }
     try {
       const d = JSON.parse(v);
       if (!Array.isArray(d.expenses) || !Array.isArray(d.incomes)) throw new Error("bad");
